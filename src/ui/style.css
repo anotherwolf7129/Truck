@@ -537,3 +537,57 @@ button#start-button:hover { filter: brightness(1.08); }
   .bottom-left { width: 320px; }
   .cluster { min-width: 380px; }
 }
+
+/* ---------------------------------------------------------- checkpoints -- */
+
+/* Where to pick the move up: the start screen, the pause screen and the
+   debrief all draw the same row. */
+.checkpoints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 8px 0 4px;
+  text-align: left;
+}
+.checkpoint {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7d3de;
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  /* The pause card is uppercase and tracked out; these should not be. */
+  text-transform: none;
+  letter-spacing: normal;
+}
+.checkpoint:hover { background: rgba(255, 255, 255, 0.08); }
+.checkpoint.selected {
+  border-color: var(--accent);
+  background: rgba(242, 194, 0, 0.10);
+}
+.checkpoint b { font-size: 12px; color: #eaf1f8; font-weight: 600; }
+.checkpoint span { font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+
+.start-label, .debrief-checkpoints-label {
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.start-card .sub.debrief-from {
+  margin-top: -12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.paused-card .checkpoints {
+  width: min(680px, 90vw);
+  font-size: 13px;
+}
