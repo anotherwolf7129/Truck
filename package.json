@@ -7,7 +7,7 @@
   "main": "src/main.js",
   "repository": {
     "type": "git",
-    "url": "http://local_proxy@127.0.0.1:41729/git/anotherwolf7129/Truck"
+    "url": "git+https://github.com/anotherwolf7129/Truck.git"
   },
   "scripts": {
     "dev": "vite",
@@ -22,5 +22,6 @@
   "devDependencies": {
     "playwright": "^1.62.1",
     "vite": "^8.2.0"
-  }
+  },
+  "author": "Jongpyo Hong"
 }

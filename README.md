@@ -6,6 +6,9 @@ taking the lights ahead of you, blocking side roads, and leapfrogging to the
 next junction once you are through. Eight miles across a city, six turns at
 signalised intersections, and a run up the interstate in the middle of it.
 
+**Play it in the browser at [anotherwolf7129.github.io/Truck](https://anotherwolf7129.github.io/Truck/).**
+Every push to `main` runs the test suite and redeploys it.
+
 ```
 npm install
 npm run dev      # http://localhost:5173
