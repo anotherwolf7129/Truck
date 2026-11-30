@@ -34,12 +34,14 @@ const MAX_STEPS = 12;
 const CAMERAS = ['chase', 'cab', 'hood', 'trailer', 'cinematic'];
 
 export class Game {
-  constructor(canvas, hudRoot, { trailer = DEFAULT_TRAILER } = {}) {
+  constructor(canvas, hudRoot, { trailer = DEFAULT_TRAILER, checkpoint = 'start' } = {}) {
     this.render = new RenderContext(canvas);
     this.input = new Input();
 
     // --- World --------------------------------------------------------------
     this.route = new Route();
+    // Where the move starts, and where P and "Run it again" put it back.
+    this.checkpoint = this.route.checkpoint(checkpoint);
     this.ground = new Ground(this.route);
     this.worldMesh = new WorldMesh(this.route, this.ground);
     this.render.scene.add(this.worldMesh.group);
@@ -88,7 +90,8 @@ export class Game {
     this.hud = new HUD(hudRoot);
     this.hud.setPermit(this.rig, this.route);
     this.debrief = new Debrief(hudRoot);
-    this.debrief.onRestart = () => this.reset();
+    this.debrief.onRestart = (id) => this.restartFrom(id ?? this.checkpoint.id);
+    this.hud.setCheckpoints(this.route.checkpoints, (id) => this.restartFrom(id));
 
     // Silent until attachAudio() is called from a user gesture -- the browser
     // will not give us a running context before then.
@@ -229,11 +232,37 @@ export class Game {
     this.debrief.hide();
     this.setPaused(false);
 
+    const cp = this.checkpoint;
+    const permit = `${Math.round(this.rig.grossWeightLb).toLocaleString()} lb gross, ` +
+      `${(this.loadHeight * 3.28084).toFixed(2)} ft high.`;
+
+    if (cp.id === 'start') {
+      this.convoy.radio.say('Dispatch',
+        `Permit is live. ${permit} Release the parking brake when you're ready.`,
+        { time: 0 });
+      this.convoy.radio.say('Lead', 'Lead car is out front with the pole. Chase is behind you. Take your time.', { time: 0 });
+      return;
+    }
+
+    // Picking the move up part way. jumpTo() settles the rig on the road and
+    // tells the scorecard the road behind was never driven, so the debrief
+    // only judges what happens from here.
+    this.jumpTo(Math.max(startS, cp.s), cp.speedMph ?? 0);
     this.convoy.radio.say('Dispatch',
-      `Permit is live. ${Math.round(this.rig.grossWeightLb).toLocaleString()} lb gross, ` +
-      `${(this.loadHeight * 3.28084).toFixed(2)} ft high. Release the parking brake when you're ready.`,
+      `Picking the move up at ${cp.name}. ${permit}` +
+      (cp.speedMph ? ' You are rolling.' : ' Release the parking brake when you\'re ready.'),
       { time: 0 });
-    this.convoy.radio.say('Lead', 'Lead car is out front with the pole. Chase is behind you. Take your time.', { time: 0 });
+    this.convoy.radio.say('Lead', `Lead car is out front. ${cp.note}.`, { time: 0 });
+  }
+
+  /**
+   * Starts the move again from a checkpoint on the route, which then becomes
+   * the one P and "Run it again" go back to.
+   */
+  restartFrom(id = 'start') {
+    this.checkpoint = this.route.checkpoint(id);
+    this.reset();
+    return this;
   }
 
   /**
@@ -424,7 +453,7 @@ export class Game {
   endMove(outcome) {
     this.finished = true;
     this.scorecard.finish(outcome);
-    this.debrief.show(this.scorecard, this.route, this.rig);
+    this.debrief.show(this.scorecard, this.route, this.rig, this.checkpoint);
   }
 
   // ---------------------------------------------------------------------------

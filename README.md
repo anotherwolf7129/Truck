@@ -88,7 +88,8 @@ them to prove it, and `test/slow/corner.test.js` drives each of them round the
 tightest corner on the route.
 
 Pick one on the start screen, or with `?trailer=blade` in the address bar, or
-`game.setTrailer('duallane')` from the console.
+`game.setTrailer('duallane')` from the console. `?trailer=blade&from=ramp` also
+picks where on the route to start (see *Checkpoints*).
 
 ## The rig
 
@@ -494,6 +495,26 @@ The scorecard behind it (`src/mission/Scorecard.js`) is the same object the
 mission test scores its run with, so the numbers on screen are the numbers the
 test suite asserts on rather than a second implementation that can drift.
 
+## Checkpoints
+
+Thirty-four minutes is a long way to drive back to the hill you rolled on, so
+the move can be picked up at seven places along the route: the terminal, Harbor
+Boulevard, downtown, the top of Prospect Hill, the loop ramp, exit 14 and
+Foundry Road. Each sits on a straight a few hundred metres short of what it is
+named for, close enough to get to the hard part quickly and far enough back to
+set up for it. On the interstate the load picks up rolling at 35, because
+nobody starts a superload from a standstill in the inside lane of a freeway.
+
+Pick one on the start screen, from the pause screen, under the debrief, or with
+`?from=hill` in the address bar. <kbd>P</kbd> and "Run it again" go back to
+whichever one you started from. The debrief only judges the road you actually
+drove, so a run picked up at Foundry Road is scored out of the junctions still
+ahead of it rather than all sixteen.
+
+Checkpoints are declared at survey marks in `world/Route.js` like everything
+else, and `test/checkpoints.test.js` sets every trailer in the yard down at
+every one of them to prove it lands on its wheels and on the pavement.
+
 ## Controls
 
 | | | | |
@@ -504,7 +525,7 @@ test suite asserts on rather than a second implementation that can drift.
 | Auto shift | <kbd>T</kbd> | Compression brake | <kbd>B</kbd> |
 | Diff lock | <kbd>F</kbd> | Camera | <kbd>C</kbd> |
 | Look back | <kbd>X</kbd> | Lift axle | <kbd>L</kbd> |
-| Reset | <kbd>P</kbd> | Pause | <kbd>Esc</kbd> |
+| Restart from checkpoint | <kbd>P</kbd> | Pause | <kbd>Esc</kbd> |
 | Mute | <kbd>M</kbd> | | |
 
 Arrow keys mirror <kbd>WASD</kbd>. Gamepads work: left stick steers, triggers are
@@ -530,7 +551,7 @@ src/
   mission/     Scorecard (how the move actually went)
   ui/          HUD, Debrief, style
   core/        Input
-test/          physics, trailers, convoy, road, scorecard, handedness
+test/          physics, trailers, convoy, road, scorecard, handedness, checkpoints
   slow/        mission (the whole route), corner (every trailer, tightest corner)
 tools/         layout.mjs (load analysis), survey.mjs (every corner on the
                route), haul.mjs (every trailer over the whole route),
@@ -559,5 +580,6 @@ convoy simulator, and Playwright scripts that drive the real page. They are the
 reason the numbers above are measurements rather than intentions.
 
 In the browser console, `game.jumpTo(metres, mph)` teleports the convoy anywhere
-on the route — handy for going straight to the loop ramp or the descent — and
-`game.setTrailer(id)` swaps what is behind the tractor.
+on the route without starting the move again, `game.restartFrom(id)` starts it
+again from a checkpoint, and `game.setTrailer(id)` swaps what is behind the
+tractor.

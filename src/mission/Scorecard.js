@@ -204,7 +204,10 @@ export class Scorecard {
    * tests would accept never reads as a failure on screen.
    */
   get lines() {
-    const total = this.route.junctions.length;
+    // Out of the junctions this run actually drove through. A run picked up at
+    // a checkpoint never reaches the ones behind it, so they are not counted.
+    const from = this.startS ?? -Infinity;
+    const total = this.route.junctions.filter((j) => j.s > from).length;
     const out = [
       {
         label: 'Load stability',

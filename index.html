@@ -35,6 +35,9 @@
 
       <div id="trailer-picker" class="trailers"></div>
 
+      <div class="start-label">Start from</div>
+      <div id="checkpoint-picker" class="checkpoints"></div>
+
       <div class="controls">
         <div><span>Steer</span><kbd>A</kbd> <kbd>D</kbd></div>
         <div><span>Throttle / brake</span><kbd>W</kbd> <kbd>S</kbd></div>
@@ -48,15 +51,16 @@
         <div><span>Camera</span><kbd>C</kbd></div>
         <div><span>Look back</span><kbd>X</kbd></div>
         <div><span>Lift axle</span><kbd>L</kbd></div>
-        <div><span>Reset</span><kbd>P</kbd></div>
+        <div><span>Restart from checkpoint</span><kbd>P</kbd></div>
         <div><span>Pause</span><kbd>Esc</kbd></div>
         <div><span>Mute</span><kbd>M</kbd></div>
       </div>
 
       <button id="start-button">Release the brakes</button>
       <div class="start-note">
-        Or <code>?trailer=blade</code> in the address bar, and
-        <code>game.setTrailer('duallane')</code> from the console.
+        Or <code>?trailer=blade&amp;from=hill</code> in the address bar, and
+        <code>game.setTrailer('duallane')</code> or <code>game.restartFrom('ramp')</code>
+        from the console.
       </div>
     </div>
   </div>

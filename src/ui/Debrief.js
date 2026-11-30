@@ -6,6 +6,8 @@
  * it is which of the things that could have gone wrong nearly did.
  */
 
+import { checkpointButtons, bindCheckpoints } from './Checkpoints.js';
+
 const OUTCOME_TITLE = {
   delivered: 'Load delivered',
   rolled: 'Load lost',
@@ -31,8 +33,9 @@ export class Debrief {
    * @param scorecard  a finished Scorecard
    * @param route      the route, for the destination name
    * @param rig        the combination, for the permit it was moved under
+   * @param checkpoint where on the route this run was picked up from
    */
-  show(scorecard, route, rig = null) {
+  show(scorecard, route, rig = null, checkpoint = route.checkpoints?.[0]) {
     const title = OUTCOME_TITLE[scorecard.outcome] ?? 'Move ended';
     const lines = scorecard.lines
       .map((l) => `
@@ -54,6 +57,9 @@ export class Debrief {
       <div class="start-card debrief-card ${scorecard.grade}">
         <div class="sub">Permit ${rig?.spec?.permitNo ?? ''} &mdash; ${rig?.spec?.name ?? ''}
           &mdash; ${route.destination.name}</div>
+        ${checkpoint && checkpoint.id !== 'start'
+          ? `<div class="sub debrief-from">Picked up at ${checkpoint.name}. The road before it is not on this sheet.</div>`
+          : ''}
         <h1>${title}</h1>
         <p class="debrief-verdict">${scorecard.verdictText}</p>
 
@@ -65,13 +71,21 @@ export class Debrief {
 
         <div class="debrief-rows">${lines}</div>
 
-        <button id="debrief-restart">Run it again</button>
+        <button id="debrief-restart">Run it again${
+          checkpoint && checkpoint.id !== 'start' ? ` from ${checkpoint.name}` : ''}</button>
+
+        <div class="debrief-checkpoints-label">Or start again from</div>
+        <div class="checkpoints">${checkpointButtons(route.checkpoints ?? [], checkpoint?.id)}</div>
       </div>
     `;
 
     this.root.querySelector('#debrief-restart').addEventListener('click', () => {
       this.hide();
       this.onRestart?.();
+    });
+    bindCheckpoints(this.root, (id) => {
+      this.hide();
+      this.onRestart?.(id);
     });
 
     // The instrument panel is not part of the debrief -- the move is over.

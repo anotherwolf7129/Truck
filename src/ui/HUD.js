@@ -5,6 +5,8 @@
  * pressure, brake temperature, per-axle weights, and the two warnings that end
  * the job -- rollover and jackknife. Speed is almost an afterthought.
  */
+import { checkpointButtons, bindCheckpoints } from './Checkpoints.js';
+
 export class HUD {
   constructor(root) {
     this.root = root;
@@ -171,6 +173,16 @@ export class HUD {
     this.el.paused.classList.toggle('visible', paused);
   }
 
+  /**
+   * Fills the pause screen's checkpoint row. `onPick(id)` restarts the move
+   * there; it is the game's job to unpause.
+   */
+  setCheckpoints(checkpoints, onPick) {
+    const row = this.el.paused.querySelector('#paused-checkpoints');
+    row.innerHTML = checkpointButtons(checkpoints, null);
+    bindCheckpoints(row, onPick);
+  }
+
   setMeter(el, value) {
     const pct = Math.max(0, Math.min(1, value)) * 100;
     el.style.width = `${pct}%`;
@@ -257,7 +269,8 @@ const TEMPLATE = /* html */`
 
   <div id="warnings"></div>
 
-  <div id="paused"><div class="paused-card">Paused<span>Esc to carry on</span></div></div>
+  <div id="paused"><div class="paused-card">Paused<span>Esc to carry on, or start again from</span>
+    <div class="checkpoints" id="paused-checkpoints"></div></div></div>
 
   <div class="panel bottom-left" id="radio-panel">
     <div class="panel-title">Escort radio</div>

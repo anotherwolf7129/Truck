@@ -185,6 +185,35 @@ export class Route {
 
     this.staging = { s: 60, name: 'Anchor Point Terminal' };
     this.destination = { s: at('substation'), name: 'Northgate Substation' };
+
+    // Places to pick the move up from. A thirty-four minute run with nowhere
+    // to resume is a long way to drive back to the hill you rolled on, so each
+    // of these sits on a straight a few hundred metres short of the part of the
+    // route it is named for, far enough back to set up for it. Taken from the
+    // survey like everything else, so moving a corner moves its checkpoint.
+    //
+    // On the interstate the load picks up rolling, because a superload parked
+    // in the inside lane of a freeway is not a situation anybody starts in.
+    this.checkpoints = [
+      { id: 'start', name: 'Anchor Point Terminal', note: 'The whole move', s: this.staging.s },
+      { id: 'harbor', name: 'Harbor Boulevard', note: 'The right at the boulevard light',
+        s: at('onto Harbor Boulevard') - 220 },
+      { id: 'downtown', name: 'Downtown', note: 'Left onto Market Street, under the viaduct',
+        s: at('onto Market Street') - 230 },
+      { id: 'hill', name: 'Prospect Hill', note: 'The nine percent descent',
+        s: at('grade top') - 120 },
+      { id: 'ramp', name: 'The loop ramp', note: 'The tightest corner, onto I-118',
+        s: at('ramp') - 150 },
+      { id: 'exit', name: 'Exit 14', note: 'Off the interstate, rolling at 35',
+        s: at('exit') - 300, speedMph: 35 },
+      { id: 'foundry', name: 'Foundry Road', note: 'The last turn, and the low underpass',
+        s: at('onto Foundry Road') - 230 },
+    ];
+  }
+
+  /** A checkpoint by id, falling back to the start rather than throwing. */
+  checkpoint(id) {
+    return this.checkpoints.find((c) => c.id === id) ?? this.checkpoints[0];
   }
 
   /**

@@ -1,5 +1,6 @@
 import { Game } from './Game.js';
 import { TRAILERS, DEFAULT_TRAILER, getTrailer } from './physics/Trailers.js';
+import { checkpointButtons, bindCheckpoints } from './ui/Checkpoints.js';
 import './ui/style.css';
 
 const canvas = document.getElementById('view');
@@ -8,6 +9,15 @@ const loading = document.getElementById('loading');
 const startScreen = document.getElementById('start-screen');
 const startButton = document.getElementById('start-button');
 const picker = document.getElementById('trailer-picker');
+const checkpointPicker = document.getElementById('checkpoint-picker');
+
+/** Keeps a choice in the address bar, so a reload or a shared link keeps it. */
+function setParam(name, value, fallback) {
+  const url = new URL(window.location);
+  if (value === fallback) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  window.history.replaceState({}, '', url);
+}
 
 /**
  * The yard: one card per trailer, and picking one rebuilds the combination.
@@ -32,20 +42,32 @@ function buildPicker(game, selected) {
       for (const other of picker.querySelectorAll('.trailer-card')) {
         other.classList.toggle('selected', other === card);
       }
-      const url = new URL(window.location);
-      url.searchParams.set('trailer', id);
-      window.history.replaceState({}, '', url);
+      setParam('trailer', id, null);
     });
   }
 }
 
+/** Where on the route to pick the move up. The whole move is the default. */
+function buildCheckpointPicker(game) {
+  const render = () => {
+    checkpointPicker.innerHTML = checkpointButtons(game.route.checkpoints, game.checkpoint.id);
+    bindCheckpoints(checkpointPicker, (id) => {
+      game.restartFrom(id);
+      setParam('from', id, 'start');
+      render();
+    });
+  };
+  render();
+}
+
 async function boot() {
-  const requested = new URLSearchParams(window.location.search).get('trailer');
-  const trailer = getTrailer(requested ?? DEFAULT_TRAILER).id;
+  const params = new URLSearchParams(window.location.search);
+  const trailer = getTrailer(params.get('trailer') ?? DEFAULT_TRAILER).id;
+  const checkpoint = params.get('from') ?? 'start';
 
   let game;
   try {
-    game = new Game(canvas, hudRoot, { trailer });
+    game = new Game(canvas, hudRoot, { trailer, checkpoint });
   } catch (err) {
     loading.innerHTML = `<div class="fatal"><h2>Failed to start</h2><pre>${
       String(err && err.stack ? err.stack : err)
@@ -56,6 +78,7 @@ async function boot() {
   loading.style.display = 'none';
   startScreen.classList.add('visible');
   buildPicker(game, trailer);
+  buildCheckpointPicker(game);
 
   const begin = () => {
     startScreen.classList.remove('visible');
