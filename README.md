@@ -14,8 +14,12 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-`npm test` runs the physics, trailer, convoy and mission suites headlessly (no
-browser needed) — after `npm install`, since they import `three` directly.
+`npm test` runs the physics, trailer, convoy, road and scorecard suites
+headlessly in under twenty seconds, with no browser needed (run `npm install`
+first, since they import `three` directly). The two that drive the load for
+real, the whole route twice and every trailer round the tightest corner, take
+about two minutes and live in `test/slow/`. `npm run test:slow` runs those, and
+`npm run test:all` runs everything, which is what CI does on every push.
 
 ---
 
@@ -79,8 +83,9 @@ unit stands at rest comes from the coupling chain and nothing else; the
 suspension mount height comes from the load's own centre of gravity; the length
 of the combination comes from whatever sticks out furthest. A trailer therefore
 cannot be declared with its wheels buried in the road or its kingpin a metre from
-the fifth wheel that is holding it, and `test/trailers.test.js` builds and drives
-every one of them to prove it.
+the fifth wheel that is holding it. `test/trailers.test.js` builds every one of
+them to prove it, and `test/slow/corner.test.js` drives each of them round the
+tightest corner on the route.
 
 Pick one on the start screen, or with `?trailer=blade` in the address bar, or
 `game.setTrailer('duallane')` from the console.
@@ -525,7 +530,8 @@ src/
   mission/     Scorecard (how the move actually went)
   ui/          HUD, Debrief, style
   core/        Input
-test/          physics, trailers, convoy, mission, road, scorecard, handedness
+test/          physics, trailers, convoy, road, scorecard, handedness
+  slow/        mission (the whole route), corner (every trailer, tightest corner)
 tools/         layout.mjs (load analysis), survey.mjs (every corner on the
                route), haul.mjs (every trailer over the whole route),
                perf.mjs and frame.mjs (what a frame costs), plus the driving

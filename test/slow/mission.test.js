@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { Vector3 } from 'three';
-import { Rig } from '../src/physics/Rig.js';
-import { Route } from '../src/world/Route.js';
-import { Ground } from '../src/world/Ground.js';
-import { ConvoyManager } from '../src/ai/Escort.js';
-import { TrafficManager } from '../src/ai/Traffic.js';
-import { Scorecard } from '../src/mission/Scorecard.js';
+import { Rig } from '../../src/physics/Rig.js';
+import { Route } from '../../src/world/Route.js';
+import { Ground } from '../../src/world/Ground.js';
+import { ConvoyManager } from '../../src/ai/Escort.js';
+import { TrafficManager } from '../../src/ai/Traffic.js';
+import { Scorecard } from '../../src/mission/Scorecard.js';
 
 /**
  * End-to-end: drive the whole permitted route with a simple autopilot and check

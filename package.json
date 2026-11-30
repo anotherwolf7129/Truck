@@ -13,7 +13,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:slow": "node --test test/slow/*.test.js",
+    "test:all": "node --test test/*.test.js test/slow/*.test.js"
   },
   "license": "ISC",
   "dependencies": {
