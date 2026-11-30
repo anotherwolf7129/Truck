@@ -26,7 +26,7 @@ jobs:
         env:
           # The game never needs Playwright's browsers; only tools/ does.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      - run: npm test
+      - run: npm run test:all
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
