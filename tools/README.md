@@ -16,8 +16,9 @@ Headless (plain `node tools/<name>.mjs`, no browser needed):
 | `survey.mjs` | Walks the centreline and reports every corner on it — how far round, at what radius, at what advisory speed — plus the grades and where every junction, bridge and flagged corner actually landed. This is how the route is designed; a road you cannot measure the corners of is how it came to have three of them. |
 | `perf.mjs` | Cost of the simulation per frame, broken down into physics, route queries, convoy and traffic. No browser: this is the part that runs on the main thread whatever the GPU is doing. |
 
-Browser (need `npm i -D playwright` and a Chromium; set `CHROME_PATH` if it is
-not on the default search path, and have `npm run dev` running):
+Browser (Playwright is already a dev dependency, so these need a Chromium,
+from `npx playwright install chromium` or your own with `CHROME_PATH` pointing
+at it, and `npm run dev` running):
 
 | | |
 |---|---|
